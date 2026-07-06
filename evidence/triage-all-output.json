@@ -1,0 +1,51 @@
+[
+    {
+        "finding_id": "CVE-2024-3094",
+        "tool": "trivy",
+        "title": "xz Utils backdoor vulnerability",
+        "severity": "CRITICAL",
+        "asset": "api-service",
+        "cve": "CVE-2024-3094",
+        "risk_score": 100,
+        "recommendation": "urgent_human_review",
+        "approval_required": true,
+        "historical_match": null,
+        "summary": "xz Utils backdoor vulnerability was reported with severity CRITICAL on asset api-service in prod environment. The calculated risk score is 100. The finding is linked to CVE-2024-3094. The affected asset is marked as internet-exposed. Recommended action: urgent_human_review."
+    },
+    {
+        "finding_id": "SG-001",
+        "tool": "semgrep",
+        "title": "Hardcoded secret detected",
+        "severity": "HIGH",
+        "asset": "auth-service",
+        "cve": null,
+        "risk_score": 60,
+        "recommendation": "prioritize_review",
+        "approval_required": true,
+        "historical_match": {
+            "fingerprint": "semgrep|hardcoded secret detected|auth-service",
+            "previous_decision": "true_positive",
+            "reason": "Similar finding was confirmed as a real secret exposure.",
+            "reviewer": "security-team"
+        },
+        "summary": "Hardcoded secret detected was reported with severity HIGH on asset auth-service in prod environment. The calculated risk score is 60. A historical match was found with previous decision 'true_positive'. Reason: Similar finding was confirmed as a real secret exposure. Recommended action: prioritize_review."
+    },
+    {
+        "finding_id": "ZAP-001",
+        "tool": "zap",
+        "title": "X-Content-Type-Options header missing",
+        "severity": "LOW",
+        "asset": "frontend",
+        "cve": null,
+        "risk_score": 0,
+        "recommendation": "keep_as_accepted_risk_review_later",
+        "approval_required": false,
+        "historical_match": {
+            "fingerprint": "zap|x-content-type-options header missing|frontend",
+            "previous_decision": "accepted_risk",
+            "reason": "Previously accepted for local development environment only.",
+            "reviewer": "security-team"
+        },
+        "summary": "X-Content-Type-Options header missing was reported with severity LOW on asset frontend in dev environment. The calculated risk score is 0. A historical match was found with previous decision 'accepted_risk'. Reason: Previously accepted for local development environment only. Recommended action: keep_as_accepted_risk_review_later."
+    }
+]

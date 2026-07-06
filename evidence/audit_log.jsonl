@@ -1,0 +1,1 @@
+{"timestamp": "2026-07-06T07:24:21.388213+00:00", "finding_id": "CVE-2024-3094", "reviewer": "amin", "human_decision": "approved_for_urgent_remediation", "notes": "Critical prod finding. Needs immediate remediation ticket.", "ai_recommendation": "urgent_human_review", "risk_score": 100, "approval_required": true}

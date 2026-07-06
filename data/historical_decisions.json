@@ -1,0 +1,14 @@
+[
+  {
+    "fingerprint": "zap|x-content-type-options header missing|frontend",
+    "previous_decision": "accepted_risk",
+    "reason": "Previously accepted for local development environment only.",
+    "reviewer": "security-team"
+  },
+  {
+    "fingerprint": "semgrep|hardcoded secret detected|auth-service",
+    "previous_decision": "true_positive",
+    "reason": "Similar finding was confirmed as a real secret exposure.",
+    "reviewer": "security-team"
+  }
+]

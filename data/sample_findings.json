@@ -1,0 +1,38 @@
+[
+  {
+    "tool": "trivy",
+    "finding_id": "CVE-2024-3094",
+    "title": "xz Utils backdoor vulnerability",
+    "severity": "CRITICAL",
+    "component": "xz-utils",
+    "version": "5.6.1",
+    "cve": "CVE-2024-3094",
+    "asset": "api-service",
+    "environment": "prod",
+    "internet_exposed": true
+  },
+  {
+    "tool": "semgrep",
+    "finding_id": "SG-001",
+    "title": "Hardcoded secret detected",
+    "severity": "HIGH",
+    "component": "auth-service",
+    "file_path": "app/config.py",
+    "cve": null,
+    "asset": "auth-service",
+    "environment": "prod",
+    "internet_exposed": false
+  },
+  {
+    "tool": "zap",
+    "finding_id": "ZAP-001",
+    "title": "X-Content-Type-Options header missing",
+    "severity": "LOW",
+    "component": "frontend",
+    "url": "http://localhost:3000",
+    "cve": null,
+    "asset": "frontend",
+    "environment": "dev",
+    "internet_exposed": false
+  }
+]
