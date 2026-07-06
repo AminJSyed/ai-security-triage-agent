@@ -1,13 +1,11 @@
 import json
 from pathlib import Path
 
+from app.services.enrichment import enrich_cve
+
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 HISTORY_FILE = BASE_DIR / "data" / "historical_decisions.json"
-
-MOCK_KEV_CVES = {
-    "CVE-2024-3094"
-}
 
 SEVERITY_SCORE = {
     "CRITICAL": 40,
@@ -45,7 +43,32 @@ def find_historical_match(finding):
     return None
 
 
-def calculate_risk_score(finding, historical_match):
+def calculate_enrichment_score(enrichment):
+    if not enrichment:
+        return 0
+
+    score = 0
+
+    kev = enrichment.get("kev", {})
+    epss = enrichment.get("epss", {})
+
+    if kev.get("is_known_exploited") is True:
+        score += 20
+
+    epss_score = epss.get("epss")
+
+    if isinstance(epss_score, float):
+        if epss_score >= 0.70:
+            score += 15
+        elif epss_score >= 0.30:
+            score += 10
+        elif epss_score >= 0.10:
+            score += 5
+
+    return score
+
+
+def calculate_risk_score(finding, historical_match, enrichment):
     severity = finding.get("severity", "INFO").upper()
     score = SEVERITY_SCORE.get(severity, 5)
 
@@ -58,8 +81,7 @@ def calculate_risk_score(finding, historical_match):
     if finding.get("cve"):
         score += 10
 
-    if finding.get("cve") in MOCK_KEV_CVES:
-        score += 20
+    score += calculate_enrichment_score(enrichment)
 
     if historical_match:
         previous = historical_match.get("previous_decision")
@@ -76,7 +98,14 @@ def calculate_risk_score(finding, historical_match):
     return max(0, min(score, 100))
 
 
-def recommend_action(finding, score, historical_match):
+def recommend_action(finding, score, historical_match, enrichment):
+    kev = {}
+    if enrichment:
+        kev = enrichment.get("kev", {})
+
+    if kev.get("is_known_exploited") is True and score >= 70:
+        return "urgent_human_review"
+
     if historical_match:
         previous = historical_match.get("previous_decision")
 
@@ -101,7 +130,7 @@ def recommend_action(finding, score, historical_match):
     return "low_risk_monitor"
 
 
-def generate_summary(finding, score, action, historical_match):
+def generate_summary(finding, score, action, historical_match, enrichment):
     title = finding.get("title")
     severity = finding.get("severity")
     asset = finding.get("asset")
@@ -119,6 +148,20 @@ def generate_summary(finding, score, action, historical_match):
     if finding.get("internet_exposed"):
         summary += "The affected asset is marked as internet-exposed. "
 
+    if enrichment:
+        kev = enrichment.get("kev", {})
+        epss = enrichment.get("epss", {})
+
+        if kev.get("is_known_exploited") is True:
+            summary += "CISA KEV indicates this CVE is known to be exploited. "
+
+        if epss.get("source_status") == "ok":
+            epss_score = epss.get("epss")
+            percentile = epss.get("percentile")
+            summary += (
+                f"EPSS score is {epss_score} with percentile {percentile}. "
+            )
+
     if historical_match:
         previous = historical_match.get("previous_decision")
         reason = historical_match.get("reason")
@@ -135,8 +178,23 @@ def generate_summary(finding, score, action, historical_match):
 
 def triage_finding(finding):
     historical_match = find_historical_match(finding)
-    score = calculate_risk_score(finding, historical_match)
-    action = recommend_action(finding, score, historical_match)
+
+    enrichment = None
+    if finding.get("cve"):
+        enrichment = enrich_cve(finding.get("cve"))
+
+    score = calculate_risk_score(
+        finding,
+        historical_match,
+        enrichment
+    )
+
+    action = recommend_action(
+        finding,
+        score,
+        historical_match,
+        enrichment
+    )
 
     approval_required = action in [
         "urgent_human_review",
@@ -156,10 +214,12 @@ def triage_finding(finding):
         "recommendation": action,
         "approval_required": approval_required,
         "historical_match": historical_match,
+        "enrichment": enrichment,
         "summary": generate_summary(
             finding,
             score,
             action,
-            historical_match
+            historical_match,
+            enrichment
         )
     }
