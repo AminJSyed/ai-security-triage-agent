@@ -5,6 +5,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
+from app.services.enrichment import enrich_cve
 from app.services.triage_engine import triage_finding
 
 
@@ -15,7 +16,7 @@ AUDIT_FILE = BASE_DIR / "evidence" / "audit_log.jsonl"
 app = FastAPI(
     title="AI Security Triage Agent",
     description="Human-in-the-loop AI-assisted vulnerability triage lab",
-    version="0.1.0"
+    version="0.2.0"
 )
 
 
@@ -45,13 +46,32 @@ def find_by_id(finding_id):
 def health():
     return {
         "status": "ok",
-        "service": "ai-security-triage-agent"
+        "service": "ai-security-triage-agent",
+        "version": "0.2.0",
+        "features": [
+            "triage",
+            "historical_decision_matching",
+            "cve_enrichment",
+            "human_review",
+            "audit_logging"
+        ]
     }
 
 
 @app.get("/findings")
 def list_findings():
     return load_findings()
+
+
+@app.get("/enrich/{cve}")
+def enrich_single_cve(cve: str):
+    if not cve.startswith("CVE-"):
+        raise HTTPException(
+            status_code=400,
+            detail="CVE must start with CVE-"
+        )
+
+    return enrich_cve(cve)
 
 
 @app.get("/triage/all")
